@@ -8,7 +8,7 @@ import { useApp } from "../context/AppContext";
 const STEPS = [
     { icon: <GlobeIcon size={22} />, label: "Connecting to browser", desc: "Creating cloud browser session..." },
     { icon: <FileSearchIcon size={22} />, label: "Scanning website", desc: "Extracting meta tags, links, images..." },
-    { icon: <BrainIcon size={22} />, label: "AI Analysis", desc: "Gemini is analyzing your SEO data..." },
+    { icon: <BrainIcon size={22} />, label: "AI Analysis", desc: "AI is analyzing your SEO data..." },
     { icon: <CheckCircleIcon size={22} />, label: "Report Ready", desc: "Your SEO report is complete!" },
 ];
 

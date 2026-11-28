@@ -1,6 +1,6 @@
 
 import Analysis from "../models/Analysis.js";
-import { analyzeSeoData } from "../services/geminiService.js";
+import { analyzeSeoData } from "../services/groqService.js";
 import { scrapeUrl } from "../services/scraperService.js";
 
 // NEW: Run scraping and AI analysis in the background
@@ -19,13 +19,13 @@ const runAnalysisInBackground = async (analysis) => {
             return;
         }
 
-        // Step 2: Analyze website using Gemini
-        console.log("Starting Gemini SEO analysis...");
+        // Step 2: Analyze website using Groq
+        console.log("Starting Groq SEO analysis...");
 
         const aiResult = await analyzeSeoData(scrapeResult.data);
 
         if (!aiResult.success) {
-            console.error("Gemini SEO analysis failed:", aiResult.error);
+            console.error("Groq SEO analysis failed:", aiResult.error);
 
             analysis.status = "failed";
             await analysis.save();

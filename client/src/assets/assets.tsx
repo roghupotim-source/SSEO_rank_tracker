@@ -45,7 +45,7 @@ export const homeHowItWorksData = [
         num: "02",
         icon: <FileSearchIcon size={24} />,
         title: "AI Scans Your Site",
-        desc: "BrowserBase visits your site and Gemini AI analyzes every SEO factor.",
+        desc: "BrowserBase visits your site and AI analyzes every SEO factor.",
     },
     {
         num: "03",
