@@ -49,19 +49,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
     })
 
 
+    // Without a token the server returns the shared Guest user (guest mode).
     const loadUser = async () => {
-        if (!token) {
-            setLoading(false)
-            return;
-        }
         try {
             const { data } = await api.get('/api/auth/user')
             if (data.success) {
                 setUser(data.user)
             }
         } catch (error) {
-            localStorage.removeItem("token");
-            setToken(null)
+            if (localStorage.getItem("token")) {
+                // Bad token: drop it and fall back to guest
+                localStorage.removeItem("token");
+                setToken(null)
+                return loadUser()
+            }
             setUser(null)
         }
         setLoading(false)
@@ -106,6 +107,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setToken(null)
         setUser(null)
         localStorage.removeItem("token")
+        loadUser() // back to guest
     }
 
     const value = { user, token, loading, api, login, register, logout }

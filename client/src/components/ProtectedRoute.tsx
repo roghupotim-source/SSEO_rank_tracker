@@ -1,8 +1,9 @@
-import { Navigate, Outlet } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 
 export default function ProtectedRoute() {
-    const {token, loading} = useApp();
+    // Guest mode: no login required, so this only waits for the user to load.
+    const {loading} = useApp();
 
     if(loading){
         return (
@@ -11,10 +12,6 @@ export default function ProtectedRoute() {
             </div>
         )
     }
-
-    if(!token){
-    return <Navigate to="/login" replace />
-}
 
     return <Outlet />;
 }

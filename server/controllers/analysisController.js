@@ -1,5 +1,6 @@
 
 import Analysis from "../models/Analysis.js";
+import { waitUntil } from "@vercel/functions";
 import { analyzeSeoData } from "../services/groqService.js";
 import { scrapeUrl } from "../services/scraperService.js";
 
@@ -108,9 +109,10 @@ export const analyzeUrl = async (req, res) => {
         });
 
         // NEW: Start background task without blocking the response
-        runAnalysisInBackground(analysis).catch((error) => {
+        // waitUntil keeps the Vercel function alive until it finishes
+        waitUntil(runAnalysisInBackground(analysis).catch((error) => {
             console.error("Unexpected background error:", error.message);
-        });
+        }));
 
     } catch (error) {
         console.error("Analyze URL error:", error.message);

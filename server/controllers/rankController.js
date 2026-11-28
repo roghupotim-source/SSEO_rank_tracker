@@ -1,4 +1,5 @@
 import KeywordTracking from "../models/KeywordTracking.js";
+import { waitUntil } from "@vercel/functions";
 import { keywordTracking } from "../services/keywordTrackingService.js";
 
 // Add a keyword to track
@@ -33,7 +34,8 @@ export const addKeyword = async (req, res) => {
         })
 
         res.status(201).json({ success: true, message: "Keyword tracking started", tracking });
-        keywordTracking(tracking)
+        // waitUntil keeps the Vercel function alive until the check finishes
+        waitUntil(keywordTracking(tracking))
     } catch (error) {
         console.error("Add keyword error:", error.message);
         if (error.code === 11000) return res.status(400).json({ success: false, message: "Already tracking this keyword" });
@@ -73,7 +75,7 @@ export const refreshKeyword = async (req, res) => {
         tracking.status = "checking";
         await tracking.save();
         res.json({ success: true, message: "Rank check started" });
-        keywordTracking(tracking)
+        waitUntil(keywordTracking(tracking))
     } catch (error) {
         console.error("Refresh keyword error:", error.message);
         res.status(500).json({ success: false, message: "Server error" });
