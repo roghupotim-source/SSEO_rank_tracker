@@ -1,7 +1,10 @@
 import { Link } from "react-router-dom";
+import { useApp } from "../../context/AppContext";
 import { CheckCircle } from "lucide-react";
 
 export default function Pricing() {
+    const { user } = useApp();
+    const isPro = user?.plan === "pro";
     return (
         <section className="relative md:min-h-screen flex flex-col justify-center items-center max-lg:py-24">
             <div className="bg-dot-pattern absolute inset-0 -z-1 opacity-10"></div>
@@ -28,7 +31,7 @@ export default function Pricing() {
                                 </li>
                             ))}
                         </ul>
-                        <Link to="/register" className="block w-full py-3 rounded-xl bg-primary/10 text-secondary-foreground text-center text-sm  hover:opacity-90 transition-colors">
+                        <Link to="/dashboard" className="block w-full py-3 rounded-xl bg-primary/10 text-secondary-foreground text-center text-sm  hover:opacity-90 transition-colors">
                             Get Started Free
                         </Link>
                     </div>
@@ -51,9 +54,9 @@ export default function Pricing() {
                                 </li>
                             ))}
                         </ul>
-                        <button className="w-full py-3 rounded-xl bg-primary text-primary-foreground text-center text-sm hover:opacity-90 transition-opacity" style={{ color: "var(--background)" }}>
-                            Upgrade to Pro
-                        </button>
+                        <Link to={isPro ? "/billing" : "/checkout"} className="block w-full py-3 rounded-xl bg-primary text-primary-foreground text-center text-sm hover:opacity-90 transition-opacity" style={{ color: "var(--background)" }}>
+                            {isPro ? "Manage subscription" : "Upgrade to Pro"}
+                        </Link>
                     </div>
                 </div>
             </div>

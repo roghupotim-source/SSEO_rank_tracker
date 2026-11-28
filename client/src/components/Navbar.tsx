@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
-import { Search, BarChart3, History, Menu, X, Target, Sun, Moon, ChartNoAxesColumnIcon } from "lucide-react";
+import { Search, BarChart3, History, Menu, X, Target, Sun, Moon, ChartNoAxesColumnIcon, CreditCard } from "lucide-react";
 import { useState } from "react";
 
 export default function Navbar() {
@@ -15,6 +15,7 @@ export default function Navbar() {
         { path: "/analyze", label: "Analyze", icon: <Search size={18} /> },
         { path: "/rank-tracker", label: "Rank Tracker", icon: <Target size={18} /> },
         { path: "/history", label: "History", icon: <History size={18} /> },
+        { path: "/billing", label: "Billing", icon: <CreditCard size={18} /> },
     ];
 
     return (

@@ -1,5 +1,7 @@
 
 import Analysis from "../models/Analysis.js";
+import User from "../models/User.js";
+import { FREE_DAILY_LIMIT, analysesUsedToday } from "../utils/plan.js";
 import { waitUntil } from "@vercel/functions";
 import { analyzeSeoData } from "../services/groqService.js";
 import { scrapeUrl } from "../services/scraperService.js";
@@ -93,6 +95,23 @@ export const analyzeUrl = async (req, res) => {
                 message: "Invalid URL format",
             });
         }
+
+        // Free plan: limited analyses per day
+        const user = await User.findById(req.userId);
+        if (!user) {
+            return res.status(401).json({ success: false, message: "User not found" });
+        }
+        const usedToday = analysesUsedToday(user);
+        if (user.plan !== "pro" && usedToday >= FREE_DAILY_LIMIT) {
+            return res.status(403).json({
+                success: false,
+                code: "LIMIT_REACHED",
+                message: `Free plan limit reached (${FREE_DAILY_LIMIT} analyses per day). Upgrade to Pro for unlimited analyses.`,
+            });
+        }
+        user.analysisCount = usedToday + 1;
+        user.lastAnalysisDate = new Date();
+        await user.save();
 
         // Create analysis record
         const analysis = await Analysis.create({

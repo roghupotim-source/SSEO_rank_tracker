@@ -18,7 +18,7 @@ function getGuestUserId() {
                     email: GUEST_EMAIL,
                     // Random unguessable password: nobody can log in as guest.
                     password: await bcrypt.hash(crypto.randomUUID(), 10),
-                    plan: "pro",
+                    plan: "free",
                 }).catch(async (err) => {
                     // Another request created it at the same moment
                     if (err.code === 11000) return User.findOne({ email: GUEST_EMAIL });

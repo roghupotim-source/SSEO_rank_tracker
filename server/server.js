@@ -6,6 +6,7 @@ import connectDB, { lastDbError } from "./config/db.js";
 import authRouter from "./routes/authRoutes.js";
 import rankRouter from "./routes/rankRoutes.js";
 import analysisRouter from "./routes/analysisRoutes.js";
+import billingRouter from "./routes/billingRoutes.js";
 import { rankTrackingCronHandler, startRankTrackingCron } from "./cron/rankTrackingCron.js";
 
 
@@ -28,6 +29,7 @@ app.get('/api/health', (req, res) => {
 app.use("/api/auth", authRouter)
 app.use("/api/rank", rankRouter);
 app.use('/api/analysis', analysisRouter)
+app.use('/api/billing', billingRouter)
 app.get('/api/cron/rank-tracking', rankTrackingCronHandler)
 
 // On Vercel the app runs as a serverless function: no long-lived

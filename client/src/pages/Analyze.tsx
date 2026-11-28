@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useEffect, useRef } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { SearchIcon, GlobeIcon, FileSearchIcon, BrainIcon, CheckCircleIcon, AlertCircle, Loader2, ArrowRightIcon } from "lucide-react";
 import { useApp } from "../context/AppContext";
 
@@ -13,11 +13,12 @@ const STEPS = [
 ];
 
 export default function Analyze() {
-    const { api } = useApp()
+    const { api, refreshUser } = useApp()
     const [url, setUrl] = useState("");
     const [analyzing, setAnalyzing] = useState(false);
     const [currentStep, setCurrentStep] = useState(0);
     const [error, setError] = useState("");
+    const [limitReached, setLimitReached] = useState(false);
     const [searchParams] = useSearchParams();
     const pollRef = useRef<any>(null);
 
@@ -28,6 +29,7 @@ export default function Analyze() {
         if (!targetUrl.trim()) return;
 
         setError("");
+        setLimitReached(false);
         setAnalyzing(true);
         setCurrentStep(0);
         try {
@@ -43,6 +45,7 @@ export default function Analyze() {
             }
 
             const id = res.data.analysisId;
+            refreshUser(); // update "scans left today"
 
             // Step 1: Scanning
             setCurrentStep(1)
@@ -80,6 +83,7 @@ export default function Analyze() {
                 }
             }, 2000)
         } catch (err: any) {
+            setLimitReached(err.response?.data?.code === "LIMIT_REACHED");
             setError(err.response?.data?.message || err.message || "Failed to start analysis");
             setAnalyzing(false)
         }
@@ -118,7 +122,12 @@ export default function Analyze() {
                         {error && (
                             <div className="mb-6 px-4 py-3 rounded-xl severity-critical text-sm flex items-center gap-2 max-w-xl mx-auto">
                                 <AlertCircle size={18} className="shrink-0" />
-                                {error}
+                                <span className="flex-1">{error}</span>
+                                {limitReached && (
+                                    <Link to="/checkout" className="shrink-0 px-3 py-1.5 rounded-lg bg-primary text-xs font-medium" style={{ color: "var(--background)" }}>
+                                        Upgrade to Pro
+                                    </Link>
+                                )}
                             </div>
                         )}
 

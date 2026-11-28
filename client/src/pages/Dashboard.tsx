@@ -104,15 +104,15 @@ export default function Dashboard() {
                             <p className="text-xs text-muted-foreground">Avg Score</p>
                         </div>
                     </div>
-                    <div className="glass rounded-2xl p-5 flex items-center gap-4">
+                    <Link to="/billing" className="glass rounded-2xl p-5 flex items-center gap-4 hover:border-accent/30 transition-colors">
                         <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center text-accent">
                             <BarChart3Icon size={22} />
                         </div>
                         <div>
-                            <p className="text-2xl font-bold text-foreground">{user?.plan === "free" ? `${5 - (user?.analysisCount || 0)}` : "∞"}</p>
-                            <p className="text-xs text-muted-foreground">Scans Left Today</p>
+                            <p className="text-2xl font-bold text-foreground">{user?.plan === "pro" ? "∞" : `${Math.max(0, (user?.dailyLimit ?? 5) - (user?.analysisCount || 0))}`}</p>
+                            <p className="text-xs text-muted-foreground">Scans Left Today · {user?.plan === "pro" ? "Pro" : <span className="text-accent">Upgrade</span>}</p>
                         </div>
-                    </div>
+                    </Link>
                 </div>
 
                 {/* Recent Analyses */}

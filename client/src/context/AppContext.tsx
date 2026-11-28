@@ -8,6 +8,14 @@ interface User {
     email: string;
     plan: string;
     analysisCount?: number;
+    dailyLimit?: number | null;
+    subscription?: {
+        status: "none" | "active" | "canceled";
+        cardBrand: string | null;
+        cardLast4: string | null;
+        startedAt: string | null;
+        currentPeriodEnd: string | null;
+    };
 }
 
 interface AppContextType {
@@ -18,6 +26,8 @@ interface AppContextType {
     login: (email: string, password: string) => Promise<{ success: boolean; message?: string }>;
     register: (name: string, email: string, password: string) => Promise<{ success: boolean; message?: string }>;
     logout: () => void;
+    refreshUser: () => Promise<void>;
+    setUser: (user: User | null) => void;
 }
 
 // Production: same origin (Vercel routes /api/* to the server service).
@@ -110,7 +120,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
         loadUser() // back to guest
     }
 
-    const value = { user, token, loading, api, login, register, logout }
+    const refreshUser = async () => {
+        try {
+            const { data } = await api.get('/api/auth/user')
+            if (data.success) setUser(data.user)
+        } catch {
+            // keep current user on transient errors
+        }
+    }
+
+    const value = { user, token, loading, api, login, register, logout, refreshUser, setUser }
 
     return <AppContext.Provider value={value}>
         {children}

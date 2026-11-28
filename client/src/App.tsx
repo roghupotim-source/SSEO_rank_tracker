@@ -9,6 +9,8 @@ import Report from "./pages/Report";
 import History from "./pages/History";
 import RankTracker from "./pages/RankTracker";
 import RankDetail from "./pages/RankDetail";
+import Checkout from "./pages/Checkout";
+import Billing from "./pages/Billing";
 import { Toaster } from "react-hot-toast";
 import { useApp } from "./context/AppContext";
 import Loading from "./components/Loading";
@@ -17,7 +19,7 @@ export default function App() {
     const { user, loading } = useApp()
     const location = useLocation();
 
-    const hideNavbar = ["/login", "/register"].includes(location.pathname);
+    const hideNavbar = ["/login", "/register", "/checkout"].includes(location.pathname);
     if(loading) return <Loading />
     return (
         <>
@@ -35,6 +37,8 @@ export default function App() {
                     <Route path="/history" element={<History />} />
                     <Route path="/rank-tracker" element={<RankTracker />} />
                     <Route path="/rank/:id" element={<RankDetail />} />
+                    <Route path="/checkout" element={<Checkout />} />
+                    <Route path="/billing" element={<Billing />} />
                 </Route>
             </Routes>
         </>

@@ -1,4 +1,5 @@
 import User from "../models/User.js";
+import { publicUser } from "../utils/plan.js";
 import bcrypt from 'bcrypt'
 import jwt from "jsonwebtoken"
 
@@ -26,7 +27,7 @@ export const register = async (req, res) => {
         const user = await User.create({ name, email, password: hashedPassword })
         const token = generateToken(user._id);
 
-        res.status(201).json({ success: true, token, user })
+        res.status(201).json({ success: true, token, user: publicUser(user) })
 
     } catch (error) {
         console.error("Register error:", error.message)
@@ -53,7 +54,7 @@ export const login = async (req, res) => {
 
         const token = generateToken(user._id);
 
-        res.status(201).json({ success: true, token, user })
+        res.status(201).json({ success: true, token, user: publicUser(user) })
 
     } catch (error) {
         console.error("Register error:", error.message)
@@ -69,7 +70,7 @@ export const getUser = async (req, res) => {
             return res.status(400).json({ success: false, message: "User not found" })
         }
 
-        res.json({ success: true, user })
+        res.json({ success: true, user: publicUser(user) })
 
     } catch (error) {
         console.error("Get user error:", error.message)
