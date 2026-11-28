@@ -20,7 +20,9 @@ interface AppContextType {
     logout: () => void;
 }
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000"
+// Production: same origin (Vercel routes /api/* to the server service).
+// Local dev: VITE_BACKEND_URL from client/.env.development.
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || (import.meta.env.DEV ? "http://localhost:5000" : "")
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 

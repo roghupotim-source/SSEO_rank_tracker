@@ -5,7 +5,7 @@ import connectDB from "./config/db.js";
 import authRouter from "./routes/authRoutes.js";
 import rankRouter from "./routes/rankRoutes.js";
 import analysisRouter from "./routes/analysisRoutes.js";
-import { startRankTrackingCron } from "./cron/rankTrackingCron.js";
+import { rankTrackingCronHandler, startRankTrackingCron } from "./cron/rankTrackingCron.js";
 
 
 connectDB()
@@ -19,9 +19,15 @@ app.get('/', (req, res)=> res.send("Server is running"))
 app.use("/api/auth", authRouter)
 app.use("/api/rank", rankRouter);
 app.use('/api/analysis', analysisRouter)
+app.get('/api/cron/rank-tracking', rankTrackingCronHandler)
 
-//start cron jobs
-startRankTrackingCron()
-const PORT = process.env.PORT || 5000;
+// On Vercel the app runs as a serverless function: no long-lived
+// process, so no node-cron and no app.listen. Vercel Cron calls
+// /api/cron/rank-tracking instead (see root vercel.json).
+if (!process.env.VERCEL) {
+    startRankTrackingCron()
+    const PORT = process.env.PORT || 5000;
+    app.listen(PORT, ()=> console.log(`Server running on port ${PORT}`))
+}
 
-app.listen(PORT, ()=> console.log(`Server running on port ${PORT}`))
+export default app
