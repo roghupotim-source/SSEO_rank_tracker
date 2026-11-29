@@ -49,8 +49,12 @@ export default function Login({ state }: { state: string }) {
                 <div className="bg-card border border-border rounded-2xl p-8">
                     <form onSubmit={handleSubmit} className="space-y-5">
                         <div className="text-center py-5">
-                            <h1 className="text-2xl text-foreground">Welcome back</h1>
+                            <h1 className="text-2xl text-foreground">{isLoginState ? "Welcome back" : "Create your account"}</h1>
                             <p className="text-muted-foreground text-sm mt-1">{isLoginState ? "Sign in to your" : "Create an"} Rank Pilot account</p>
+                        </div>
+
+                        <div className="rounded-lg border border-accent/25 bg-accent/10 px-3 py-2.5 text-xs text-foreground text-center">
+                            <strong>Demo mode:</strong> any email and password will sign you in.
                         </div>
 
                         {!isLoginState && (
@@ -74,7 +78,8 @@ export default function Login({ state }: { state: string }) {
                             <div className="relative">
                                 <Mail size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
                                 <input
-                                    type="email"
+                                    type="text"
+                                    autoComplete="username"
                                     required
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}

@@ -59,20 +59,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
     })
 
 
-    // Without a token the server returns the shared Guest user (guest mode).
     const loadUser = async () => {
+        if (!localStorage.getItem("token")) {
+            setLoading(false)
+            return;
+        }
         try {
             const { data } = await api.get('/api/auth/user')
             if (data.success) {
                 setUser(data.user)
             }
-        } catch (error) {
-            if (localStorage.getItem("token")) {
-                // Bad token: drop it and fall back to guest
-                localStorage.removeItem("token");
-                setToken(null)
-                return loadUser()
-            }
+        } catch {
+            // Expired or invalid token: sign out
+            localStorage.removeItem("token");
+            setToken(null)
             setUser(null)
         }
         setLoading(false)
@@ -117,7 +117,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setToken(null)
         setUser(null)
         localStorage.removeItem("token")
-        loadUser() // back to guest
     }
 
     const refreshUser = async () => {

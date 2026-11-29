@@ -1,11 +1,20 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
-import { Search, BarChart3, History, Menu, X, Target, Sun, Moon, ChartNoAxesColumnIcon, CreditCard } from "lucide-react";
+import { Search, BarChart3, History, Menu, X, Target, Sun, Moon, ChartNoAxesColumnIcon, CreditCard, LogOut } from "lucide-react";
+import { useApp } from "../context/AppContext";
 import { useState } from "react";
 
 export default function Navbar() {
     const { theme, setTheme } = useTheme();
+    const { user, logout } = useApp();
+    const navigate = useNavigate();
     const location = useLocation();
+
+    const handleLogout = () => {
+        logout();
+        setMobileOpen(false);
+        navigate("/login");
+    };
     const [mobileOpen, setMobileOpen] = useState(false);
 
     const isActive = (path: string) => location.pathname === path;
@@ -28,8 +37,8 @@ export default function Navbar() {
                         <span className="text-xl tracking-tight text-foreground">Rank Pilot</span>
                     </Link>
 
-                    {/* Desktop nav (guest mode: always shown, no login) */}
-                    <div className="hidden md:flex items-center gap-1">
+                    {/* Desktop nav */}
+                    <div className={`hidden md:flex items-center gap-1 ${user ? "" : "invisible"}`}>
                         {navLinks.map((link) => (
                             <Link key={link.path} to={link.path} className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm transition-all ${isActive(link.path) ? "bg-accent/5 text-accent font-medium" : "text-muted-foreground hover:text-foreground hover:bg-muted/80"}`}>
                                 {link.icon}
@@ -43,6 +52,24 @@ export default function Navbar() {
                         <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-full transition-colors flex items-center justify-center" aria-label="Toggle theme">
                             {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
                         </button>
+                        {user ? (
+                            <>
+                                <span className="text-sm text-muted-foreground max-w-[160px] truncate" title={user.email}>{user.name}</span>
+                                <button onClick={handleLogout} className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
+                                    <LogOut size={16} />
+                                    Logout
+                                </button>
+                            </>
+                        ) : (
+                            <>
+                                <Link to="/login" className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+                                    Log In
+                                </Link>
+                                <Link to="/register" className="px-5 py-2 rounded-full bg-primary text-sm transition-opacity hover:opacity-90" style={{ color: "var(--background)" }}>
+                                    Get Started
+                                </Link>
+                            </>
+                        )}
                     </div>
 
                     {/* Mobile toggle container */}
@@ -61,6 +88,7 @@ export default function Navbar() {
             {mobileOpen && (
                 <div className="md:hidden border-b border-border bg-background origin-top">
                     <div className="px-4 py-3 space-y-1">
+                        {user ? (
                         <div className="py-2 space-y-1">
                             {navLinks.map((link) => (
                                 <Link
@@ -73,7 +101,21 @@ export default function Navbar() {
                                     {link.label}
                                 </Link>
                             ))}
+                            <button onClick={handleLogout} className="flex items-center gap-3 px-3 py-3 rounded-lg text-sm text-danger hover:bg-danger/10 w-full">
+                                <LogOut size={18} />
+                                Logout ({user.name})
+                            </button>
                         </div>
+                        ) : (
+                            <div className="py-2 space-y-2">
+                                <Link to="/login" onClick={() => setMobileOpen(false)} className="block px-3 py-3 text-sm font-medium text-foreground text-center rounded-lg hover:bg-muted">
+                                    Log In
+                                </Link>
+                                <Link to="/register" onClick={() => setMobileOpen(false)} className="block px-3 py-3 text-sm font-semibold text-center rounded-lg bg-primary" style={{ color: "var(--background)" }}>
+                                    Get Started
+                                </Link>
+                            </div>
+                        )}
                     </div>
                 </div>
             )}

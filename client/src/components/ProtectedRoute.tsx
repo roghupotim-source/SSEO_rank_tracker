@@ -1,9 +1,9 @@
-import { Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 
 export default function ProtectedRoute() {
-    // Guest mode: no login required, so this only waits for the user to load.
-    const {loading} = useApp();
+    const { user, loading } = useApp();
+    const location = useLocation();
 
     if(loading){
         return (
@@ -11,6 +11,12 @@ export default function ProtectedRoute() {
                 <div className="w-10 h-10 border-2 border-primary border-t-transparent rounded-full animate-spin"/>
             </div>
         )
+    }
+
+    if (!user) {
+        // Send to login, then back to the page they wanted
+        const redirect = encodeURIComponent(location.pathname + location.search);
+        return <Navigate to={`/login?redirect=${redirect}`} replace />;
     }
 
     return <Outlet />;

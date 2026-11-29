@@ -10,54 +10,55 @@ const generateToken = (id) => {
 }
 
 
-// Register user
+// DEMO LOGIN: any email + any password signs in. The account for that
+// email is created on first use; the password is not checked afterwards.
+const nameFromEmail = (email) => {
+    const base = email.split("@")[0].replace(/[._-]+/g, " ").trim() || "User";
+    return base.charAt(0).toUpperCase() + base.slice(1);
+};
+
+async function demoSignIn(req, res) {
+    const email = String(req.body?.email || "").trim().toLowerCase();
+    const password = String(req.body?.password || "");
+    const name = String(req.body?.name || "").trim();
+
+    if (!email || !password) {
+        return res.status(400).json({ success: false, message: "Please enter an email and password" });
+    }
+
+    let user = await User.findOne({ email });
+    if (!user) {
+        const hashedPassword = await bcrypt.hash(password, await bcrypt.genSalt(10));
+        try {
+            user = await User.create({ name: name || nameFromEmail(email), email, password: hashedPassword });
+        } catch (err) {
+            if (err.code !== 11000) throw err;
+            user = await User.findOne({ email }); // created by a parallel request
+        }
+    } else if (name && user.name !== name) {
+        user.name = name;
+        await user.save();
+    }
+
+    res.json({ success: true, token: generateToken(user._id), user: publicUser(user) });
+}
+
+// Register user (demo: same as login)
 export const register = async (req, res) => {
     try {
-        const { name, email, password } = req.body;
-
-        if (!name || !email || !password) return res.status(400).json({ success: false, message: "All fields are required" });
-
-        // Check if user exists
-        const existingUser = await User.findOne({ email })
-        if (existingUser) return res.status(400).json({ success: false, message: "User already exists" });
-        // Hash password
-        const hashedPassword = await bcrypt.hash(password, await bcrypt.genSalt(10))
-
-        // Create user
-        const user = await User.create({ name, email, password: hashedPassword })
-        const token = generateToken(user._id);
-
-        res.status(201).json({ success: true, token, user: publicUser(user) })
-
+        await demoSignIn(req, res);
     } catch (error) {
         console.error("Register error:", error.message)
         res.status(500).json({ success: false, message: "Server error" })
     }
 }
 
-// Login user
+// Login user (demo: any email + password)
 export const login = async (req, res) => {
     try {
-        const { email, password } = req.body;
-
-        if (!email || !password) return res.status(400).json({ success: false, message: "All fields are required" });
-
-        // Find user
-        const user = await User.findOne({ email })
-        if (!user) return res.status(400).json({ success: false, message: "Invalid credentials" });
-
-        // Check password
-        const isMatch = await bcrypt.compare(password, user.password)
-        if (!isMatch) {
-            return res.status(400).json({ success: false, message: "Invalid credentials" });
-        }
-
-        const token = generateToken(user._id);
-
-        res.status(201).json({ success: true, token, user: publicUser(user) })
-
+        await demoSignIn(req, res);
     } catch (error) {
-        console.error("Register error:", error.message)
+        console.error("Login error:", error.message)
         res.status(500).json({ success: false, message: "Server error" })
     }
 }
