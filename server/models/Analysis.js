@@ -58,6 +58,8 @@ const analysisSchema = new mongoose.Schema({
     ],
     issues: [issueSchema],
     loadTime: { type: Number, default: 0 },
+    // Why the analysis failed (shown to the user)
+    error: { type: String, default: "" },
     pageSize: { type: Number, default: 0 },
     wordCount: { type: Number, default: 0 },
     status: { type: String, enum: ["pending", "processing", "completed", "failed"], default: "pending" },

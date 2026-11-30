@@ -18,6 +18,7 @@ const runAnalysisInBackground = async (analysis) => {
             console.error("Website scraping failed:", scrapeResult.error);
 
             analysis.status = "failed";
+            analysis.error = `Could not load the website (Browserbase): ${String(scrapeResult.error || "unknown error").slice(0, 300)}`;
             await analysis.save();
             return;
         }
@@ -31,6 +32,7 @@ const runAnalysisInBackground = async (analysis) => {
             console.error("Groq SEO analysis failed:", aiResult.error);
 
             analysis.status = "failed";
+            analysis.error = `AI analysis failed (Groq): ${String(aiResult.error || "unknown error").slice(0, 300)}`;
             await analysis.save();
             return;
         }
@@ -62,6 +64,7 @@ const runAnalysisInBackground = async (analysis) => {
 
         try {
             analysis.status = "failed";
+            analysis.error = `Unexpected error: ${String(error.message).slice(0, 300)}`;
             await analysis.save();
         } catch (saveError) {
             console.error("Failed to save failed status:", saveError.message);

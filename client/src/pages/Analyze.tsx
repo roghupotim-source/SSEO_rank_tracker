@@ -72,7 +72,7 @@ export default function Analyze() {
                         setTimeout(() => navigate(`/report/${id}`), 1000)
                     } else if (analysis.status === "failed") {
                         if (pollRef.current) clearInterval(pollRef.current)
-                        setError("Analysis failed. The AI model might be down.")
+                        setError(analysis.error || "Analysis failed. The AI model might be down.")
                         setAnalyzing(false)
                     } else {
                         // Still processing - advance visual steps
