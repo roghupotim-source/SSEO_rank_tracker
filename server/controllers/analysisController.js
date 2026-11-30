@@ -18,7 +18,7 @@ const runAnalysisInBackground = async (analysis) => {
             console.error("Website scraping failed:", scrapeResult.error);
 
             analysis.status = "failed";
-            analysis.error = `Could not load the website (Browserbase): ${String(scrapeResult.error || "unknown error").slice(0, 300)}`;
+            analysis.error = String(scrapeResult.error || "Could not load the website").slice(0, 400);
             await analysis.save();
             return;
         }

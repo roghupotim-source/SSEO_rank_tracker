@@ -2,11 +2,27 @@
 import { chromium } from "playwright-core";
 import Browserbase from "@browserbasehq/sdk";
 
-const bb = new Browserbase({
-    apiKey: process.env.BROWSERBASE_API_KEY,
-});
+import { scrapeWithFetch } from "./fetchScraperService.js";
 
+// Created lazily so a missing key doesn't crash the whole server at startup
+let bb = null;
+const getBrowserbase = () => (bb ??= new Browserbase({ apiKey: process.env.BROWSERBASE_API_KEY }));
+
+// Try a real cloud browser (Browserbase) first; if that fails (no key,
+// out of free minutes, connection error), fall back to a plain HTTP fetch.
 export async function scrapeUrl(url) {
+    if (process.env.BROWSERBASE_API_KEY) {
+        const result = await scrapeWithBrowserbase(url);
+        if (result.success) return result;
+        console.warn("[SCRAPER] Browserbase failed, using fetch fallback:", result.error);
+        const fallback = await scrapeWithFetch(url);
+        if (fallback.success) return fallback;
+        return { success: false, error: `${fallback.error} (Browserbase also failed: ${result.error})` };
+    }
+    return scrapeWithFetch(url);
+}
+
+async function scrapeWithBrowserbase(url) {
     let browser = null;
     let page = null;
 
@@ -14,7 +30,7 @@ export async function scrapeUrl(url) {
         // Step 1: Create Browserbase session
         console.log("[SCRAPER] Creating Browserbase session...");
 
-        const session = await bb.sessions.create({
+        const session = await getBrowserbase().sessions.create({
             browserSettings: {
                 blockAds: true,
             },
@@ -210,6 +226,7 @@ export async function scrapeUrl(url) {
                 loadTime,
                 statusCode,
                 url,
+                source: "browserbase",
             },
         };
 
